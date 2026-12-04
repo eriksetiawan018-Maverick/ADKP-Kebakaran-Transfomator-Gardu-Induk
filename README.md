@@ -1,8 +1,5 @@
 # Pemodelan Radiasi Termal Kebakaran Minyak Trafo di Gardu Induk — Process Safety
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/USERNAME/NAMA-REPO/blob/main/Kebakaran_Trafo_Gardu_Induk_Pool_Fire.ipynb)
-&nbsp;**Simulasi web interaktif:** https://USERNAME.github.io/NAMA-REPO/
-
 | | |
 |---|---|
 | **Nama** | Erik Setiawan |
@@ -11,7 +8,16 @@
 | **Mata kuliah** | Analisis Data dalam Keselamatan Proses 2026 |
 | **Dosen** | Ir. Riezqa Andika, Ph.D. |
 | **Tugas** | UAS: Pembuatan Model First Principles - GitHub |
+| **Versi** | v1 (4 Desember 2026) |
 
+## Mulai di sini
+
+| Link | Keterangan |
+|:---:|---|
+| [![Buka simulasi interaktif](https://img.shields.io/badge/Buka-simulasi%20interaktif-1f6feb)](https://USERNAME.github.io/NAMA-REPO/) | Mencoba model langsung di browser dengan slider, tanpa kode |
+| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/USERNAME/NAMA-REPO/blob/main/Kebakaran_Trafo_Gardu_Induk_Pool_Fire.ipynb) | Menjalankan model Python lengkap (model utama tugas ini) |
+
+Simulasi interaktif: https://USERNAME.github.io/NAMA-REPO/
 
 Proyek ini adalah model komputasi berbasis **first principle** (*solid flame model*) untuk menghitung **fluks radiasi panas dan jarak aman** di sekitar kebakaran minyak trafo di gardu induk (GI). Hasilnya dibandingkan dengan jarak bebas trafo menurut **IEC 61936-1**. Studi kasus utama memakai **data nameplate trafo daya 36/60 MVA 150/22 kV di GI PLN** (22.000 kg minyak Nynas Libra). Parameter minyak dibandingkan dengan eksperimen minyak trafo terbaru (Zhao dkk., 2020; Zhang dkk., 2023). Model dilengkapi verifikasi numerik, analisis sensitivitas, Monte Carlo untuk peluang efek domino, model probit fatalitas, dan **surrogate *machine learning***.
 
@@ -163,7 +169,7 @@ Notebook menjalankan 29 uji otomatis (Bagian 4), dan semuanya lulus. Yang diuji:
 Validasi silang dengan literatur: SEP σT⁴ dari temperatur api terukur (Zhao dkk., 2020) sesuai dengan SEP Mudan & Croce, dan jarak bebas minimum hasil model untuk mencapai q < 15 kW/m² (8,6–10,1 m dari tepi pit) lebih kecil daripada jarak G1 IEC 61936-1.
 
 ## 8. Asumsi dan Keterbatasan
-- Hanya kebakaran pool fire yang dimodelkan. Ledakan tangki, *spray fire* awal, dan *boil-over* tidak dimodelkan.
+- Hanya kebakaran kolam tunak yang dimodelkan. Ledakan tangki, *spray fire* awal, dan *boil-over* tidak dimodelkan.
 - SEP diasumsikan seragam di permukaan api, dan api berbentuk silinder dengan diameter ekuivalen pit.
 - Tidak ada efek penghalang (*fire wall*, bangunan) maupun pendinginan *deluge*.
 - Volume minyak S1/S2 berasal dari nameplate, tetapi dimensi oil pit dan skenario S3/S4 masih berupa asumsi.
