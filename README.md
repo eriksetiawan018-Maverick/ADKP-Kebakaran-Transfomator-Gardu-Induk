@@ -11,7 +11,7 @@
 | **Mata kuliah** | Analisis Data dalam Keselamatan Proses 2026 |
 | **Dosen** | Ir. Riezqa Andika, Ph.D. |
 | **Tugas** | UAS: Pembuatan Model First Principles - GitHub |
-| **Versi** | v1 (4 Desember 2026) |
+
 
 Proyek ini adalah model komputasi berbasis **first principle** (*solid flame model*) untuk menghitung **fluks radiasi panas dan jarak aman** di sekitar kebakaran minyak trafo di gardu induk (GI). Hasilnya dibandingkan dengan jarak bebas trafo menurut **IEC 61936-1**. Studi kasus utama memakai **data nameplate trafo daya 36/60 MVA 150/22 kV di GI PLN** (22.000 kg minyak Nynas Libra). Parameter minyak dibandingkan dengan eksperimen minyak trafo terbaru (Zhao dkk., 2020; Zhang dkk., 2023). Model dilengkapi verifikasi numerik, analisis sensitivitas, Monte Carlo untuk peluang efek domino, model probit fatalitas, dan **surrogate *machine learning***.
 
