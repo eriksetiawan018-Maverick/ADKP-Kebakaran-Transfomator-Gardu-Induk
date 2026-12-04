@@ -1,0 +1,6 @@
+# Semua paket sudah tersedia secara bawaan di Google Colab.
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+scikit-learn>=1.3
+ipywidgets>=8.0      # opsional, untuk bagian simulasi interaktif

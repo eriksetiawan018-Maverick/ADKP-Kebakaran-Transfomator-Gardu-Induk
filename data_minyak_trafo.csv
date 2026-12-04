@@ -1,0 +1,8 @@
+Parameter,Nilai,Satuan,Sumber,Jenis
+Laju bakar asimtotik m''_inf,0.039,kg/(m2 s),Babrauskas (1983); NUREG-1805 Tabel 3-2,literatur
+Koefisien k*beta,0.7,1/m,Babrauskas (1983); NUREG-1805 Tabel 3-2,literatur
+Kalor pembakaran dHc,46.4,MJ/kg,NUREG-1805 Tabel 3-2,literatur
+Kalor pembakaran efektif dHc_eff,40.0,MJ/kg,Zhao dkk. (2020) Tabel 1; Zhang dkk. (2023) Tabel 2,literatur (pembanding)
+"Densitas cair (Nynas Nytro Libra, 20 C)",875.0,kg/m3,"Data produk Nytro Libra (distributor); pembanding 883-885 kg/m3: Zhao dkk. (2020), Ji dkk. (2022)",data produk
+Massa molar uap,0.25,kg/mol,Asumsi fraksi minyak berat (hanya untuk kemiringan api),asumsi
+Titik didih efektif,600.0,K,Asumsi (hanya untuk kemiringan api),asumsi

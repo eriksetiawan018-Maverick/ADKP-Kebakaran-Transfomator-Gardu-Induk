@@ -1,0 +1,5 @@
+id,deskripsi,fuel,V_oil_m3,area_m2,u_w,RH,T_C,sumber
+S1,"Trafo daya 36/60 MVA 150/22 kV (nameplate), api di oil pit",minyak_trafo,25.14,48.0,2.0,0.8,30.0,Volume: nameplate (22.000 kg); luas pit: asumsi 6 x 8 m
+S2,"Trafo yang sama, oil pit gagal (tersumbat air hujan), minyak meluap",minyak_trafo,25.14,150.0,2.0,0.8,30.0,Volume: nameplate; luas genangan: asumsi
+S3,"IBT 500 MVA 500/150 kV, api di oil pit",minyak_trafo,60.0,120.0,3.0,0.8,30.0,Nilai tipikal (asumsi)
+S4,Trafo distribusi 630 kVA 20 kV/400 V di permukiman,minyak_trafo,0.6,4.0,1.0,0.8,30.0,Nilai tipikal (asumsi)

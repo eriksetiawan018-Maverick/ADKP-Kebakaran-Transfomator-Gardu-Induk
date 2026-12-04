@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi Kebakaran Trafo Gardu Induk: Radiasi Termal Pool Fire</title>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f7f9; --border: #e2e4e8;
+    --text: #191919; --text-2: #5c5c5c; --grid: #ececec;
+    --s1: #f47230; --s2: #257de0; --s3: #00b894;
+    --z375: #8e0000; --z15: #c62828; --z125: #f47230; --z5: #e0b000; --z16: #008a17;
+    --accent: #257de0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--surface-2); }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 20px; }
+  header p { margin: 0; color: var(--text-2); font-size: 13.5px; max-width: 980px; line-height: 1.45; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 24px 32px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-2); margin-bottom: 4px; }
+  .ctrl label b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .ctrl input[type=range] { width: 100%; accent-color: var(--accent); }
+  .ctrl select { width: 100%; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; background: var(--surface); }
+  .preset { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset button { font-size: 12px; padding: 5px 9px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer; }
+  .preset button:hover { border-color: var(--accent); color: var(--accent); }
+  .note { font-size: 11.5px; color: var(--text-2); line-height: 1.45; margin: 6px 0 0; }
+  .right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { font-size: 11.5px; color: var(--text-2); }
+  .tile .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .tile .u { font-size: 12px; color: var(--text-2); font-weight: 400; margin-left: 2px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+  .status.ok { background: #e6f4ea; color: #0b6b1f; }
+  .status.bad { background: #fde8e8; color: #9b1c1c; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1150px) { .grid2 { grid-template-columns: 1fr; } }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--text-2); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  svg text { font-family: inherit; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+  .tip { position: fixed; pointer-events: none; background: #191919; color: #fff; font-size: 12px; padding: 6px 8px; border-radius: 6px; line-height: 1.45; display: none; z-index: 10; font-variant-numeric: tabular-nums; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+  footer { font-size: 11.5px; color: var(--text-2); padding: 0 24px 24px; max-width: 1400px; margin: 0 auto; line-height: 1.5; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulasi Radiasi Termal Kebakaran Minyak Trafo di Gardu Induk</h1>
+  <p>Model <i>solid flame</i> pool fire yang sama dengan notebook Python: laju bakar (Babrauskas / Zhao 2020 / Zhang 2023), tinggi dan kemiringan api (Thomas, AGA), daya emisi api (Mudan &amp; Croce), faktor pandang dari integrasi numerik permukaan api, dan transmisivitas atmosfer. Geser parameter di kiri; semua dihitung langsung di browser. Nilai awal memakai nameplate trafo 36/60 MVA 150/22 kV (22.000 kg minyak Nynas Libra).</p>
+</header>
+
+<main>
+  <aside class="card">
+    <h2>Parameter</h2>
+    <div class="preset">
+      <button data-preset="S1">S1 Trafo 60 MVA</button>
+      <button data-preset="S2">S2 Pit gagal</button>
+      <button data-preset="S3">S3 IBT 500 MVA</button>
+      <button data-preset="S4">S4 Trafo distribusi</button>
+    </div>
+    <div class="ctrl"><label>Luas kolam api / oil pit <b><span id="v_area"></span> m²</b></label><input id="area" type="range" min="2" max="400" step="1"></div>
+    <div class="ctrl"><label>Volume minyak <b><span id="v_vol"></span> m³</b></label><input id="vol" type="range" min="0.2" max="100" step="0.1"></div>
+    <div class="ctrl"><label>Kecepatan angin <b><span id="v_wind"></span> m/s</b></label><input id="wind" type="range" min="0" max="10" step="0.25"></div>
+    <div class="ctrl"><label>Kelembapan relatif <b><span id="v_rh"></span> %</b></label><input id="rh" type="range" min="30" max="100" step="1"></div>
+    <div class="ctrl"><label>Temperatur udara <b><span id="v_t"></span> °C</b></label><input id="tc" type="range" min="15" max="40" step="0.5"></div>
+    <div class="ctrl"><label>Jarak trafo tetangga dari tepi pit <b><span id="v_nb"></span> m</b></label><input id="nb" type="range" min="1" max="40" step="0.5"></div>
+    <div class="ctrl"><label>Lama paparan (probit) <b><span id="v_tex"></span> s</b></label><input id="tex" type="range" min="5" max="120" step="5"></div>
+    <div class="ctrl"><label>Korelasi laju bakar</label>
+      <select id="burn">
+        <option value="babrauskas">Babrauskas (1983), NUREG-1805 — konservatif</option>
+        <option value="zhao2020">Zhao dkk. (2020), Energy &amp; Fuels</option>
+        <option value="zhang2023_85C">Zhang dkk. (2023), minyak 85 °C</option>
+      </select></div>
+    <div class="ctrl"><label>Model daya emisi api (SEP)</label>
+      <select id="sep">
+        <option value="mudan">Mudan &amp; Croce (1988)</option>
+        <option value="shokri">Shokri &amp; Beyler (1989)</option>
+        <option value="zhao2020">σT⁴, T = 1030 K (Zhao dkk. 2020)</option>
+      </select></div>
+    <p class="note">Jarak G1 IEC 61936-1 untuk volume ini: <b id="iec"></b>. Ambang eskalasi efek domino: 15 kW/m² (Cozzani dkk. 2006).</p>
+  </aside>
+
+  <section class="right">
+    <div class="tiles">
+      <div class="tile"><div class="k">Diameter ekuivalen</div><div class="v" id="t_D"></div></div>
+      <div class="tile"><div class="k">Laju pelepasan kalor</div><div class="v" id="t_Q"></div></div>
+      <div class="tile"><div class="k">Panjang / kemiringan api</div><div class="v" id="t_L"></div></div>
+      <div class="tile"><div class="k">Daya emisi api (SEP)</div><div class="v" id="t_E"></div></div>
+      <div class="tile"><div class="k">Durasi kebakaran</div><div class="v" id="t_dur"></div></div>
+      <div class="tile"><div class="k">Fluks di trafo tetangga</div><div class="v" id="t_nb"></div><div id="t_nbs"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Fluks radiasi terhadap jarak dari pusat kolam api</h2>
+      <svg id="chart" viewBox="0 0 900 360" width="100%" role="img" aria-label="Grafik fluks radiasi terhadap jarak"></svg>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>Searah angin (api miring ke target)</span>
+        <span><i style="background:var(--s2)"></i>Tanpa angin</span>
+        <span><i style="background:var(--s3)"></i>Melawan angin</span>
+        <span><i style="background:#888;height:2px"></i>Trafo tetangga</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Peta kontur fluks (tampak atas, angin ke kanan)</h2>
+        <canvas id="map" width="560" height="440"></canvas>
+        <div class="legend" id="maplegend"></div>
+      </div>
+      <div class="card">
+        <h2>Jarak bahaya dari pusat kolam api</h2>
+        <table>
+          <thead><tr><th>Ambang</th><th>Efek</th><th class="num">Searah angin</th><th class="num">Melawan angin</th></tr></thead>
+          <tbody id="dist"></tbody>
+        </table>
+        <h2 style="margin-top:16px">Probabilitas fatalitas luka bakar (probit Eisenberg), searah angin</h2>
+        <table>
+          <thead><tr><th>Jarak dari pusat kolam</th><th class="num">Fluks</th><th class="num">P(fatal)</th></tr></thead>
+          <tbody id="prob"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  Model ini untuk pembelajaran (Tugas Pengganti UAS). Rincian persamaan, verifikasi, Monte Carlo, dan surrogate ML ada di notebook
+  <code>Kebakaran_Trafo_Gardu_Induk_Pool_Fire.ipynb</code>. Referensi utama: NUREG-1805 (Iqbal &amp; Salley 2004); Babrauskas (1983);
+  Mudan (1984); Mudan &amp; Croce (1988); CCPS (1999); Zhao dkk. (2020); Zhang dkk. (2023); IEC 61936-1.
+</footer>
+<div class="tip" id="tip"></div>
+
+<script>
+// MODEL-START  (port dari pool_fire_model.py; satuan SI, fluks kW/m2)
+const PF = (() => {
+  const G = 9.80665, R_GAS = 8.314462618, P_ATM = 101325.0, SIGMA = 5.670374419e-8;
+  const FUEL = { m_inf: 0.039, dHc: 46.4e6, kbeta: 0.7, rho_liq: 875.0, M_vap: 0.25, T_boil: 600.0 };
+  const BURN = {
+    babrauskas: { m_inf: 0.039, kbeta: 0.70 },
+    zhao2020: { m_inf: 0.02865, kbeta: 1.78 },
+    zhang2023_85C: { m_inf: 0.03131, kbeta: 1.04 },
+  };
+  const eqD = (area) => Math.sqrt(4 * area / Math.PI);
+  const burningRate = (D, corr) => { const c = BURN[corr]; return c.m_inf * (1 - Math.exp(-c.kbeta * D)); };
+  const airDensity = (T) => P_ATM * 0.02896 / (R_GAS * T);
+  const vapDensity = () => P_ATM * FUEL.M_vap / (R_GAS * FUEL.T_boil);
+  const uStar = (u, m, D) => u / Math.cbrt(G * m * D / vapDensity());
+  function flameHeight(D, m, u, T) {
+    const ms = m / (airDensity(T) * Math.sqrt(G * D));
+    const us = uStar(u, m, D);
+    return us <= 1 ? 42 * D * Math.pow(ms, 0.61) : 55 * D * Math.pow(ms, 0.67) * Math.pow(us, -0.21);
+  }
+  const flameTilt = (D, m, u) => { const us = uStar(u, m, D); return us < 1 ? 0 : Math.acos(1 / Math.sqrt(us)); };
+  const sepMudan = (D, Emax = 140, Es = 20, s = 0.12) => Emax * Math.exp(-s * D) + Es * (1 - Math.exp(-s * D));
+  const sepShokri = (D) => 58 * Math.pow(10, -0.00823 * D);
+  const sepFlameT = (T = 1030) => SIGMA * Math.pow(T, 4) / 1e3;
+  const pSat = (T) => { const c = T - 273.15; return 610.94 * Math.exp(17.625 * c / (c + 243.04)); };
+  const tau = (path, RH, T) => Math.min(1, 2.02 * Math.pow(RH * pSat(T) * Math.max(path, 0.1), -0.09));
+
+  // Faktor pandang maksimum silinder miring -> elemen target (x, y, 0); integrasi numerik
+  function viewFactor(x, y, R, L, tilt, nPhi = 72, nS = 48) {
+    const st = Math.sin(tilt), ct = Math.cos(tilt);
+    const dphi = 2 * Math.PI / nPhi, ds = L / nS;
+    let fx = 0, fy = 0, fz = 0;
+    for (let i = 0; i < nPhi; i++) {
+      const phi = (i + 0.5) * dphi, cp = Math.cos(phi), sp = Math.sin(phi);
+      let nx = R * cp * ct, ny = R * sp * ct, nz = -R * cp * st;
+      const nn = Math.hypot(nx, ny, nz); const dA = nn * dphi * ds;
+      nx /= nn; ny /= nn; nz /= nn;
+      for (let j = 0; j < nS; j++) {
+        const sv = (j + 0.5) * ds;
+        const px = R * cp + sv * st, py = R * sp, pz = sv * ct;
+        const vx = x - px, vy = y - py, vz = -pz;
+        const S2 = vx * vx + vy * vy + vz * vz, S = Math.sqrt(S2);
+        const cos1 = (nx * vx + ny * vy + nz * vz) / S;
+        if (cos1 <= 0) continue;
+        const w = cos1 * dA / (Math.PI * S2);
+        fx -= w * vx / S; fy -= w * vy / S; fz -= w * vz / S;
+      }
+    }
+    return Math.min(1, Math.hypot(fx, fy, fz));
+  }
+
+  function makeFire(p) {
+    const D = eqD(p.area), R = D / 2, T = p.tc + 273.15, RH = p.rh / 100;
+    const m = burningRate(D, p.burn);
+    const L = flameHeight(D, m, p.wind, T);
+    const tilt = flameTilt(D, m, p.wind);
+    const SEP = p.sep === 'shokri' ? sepShokri(D) : p.sep === 'zhao2020' ? sepFlameT(1030) : sepMudan(D);
+    const HRR = m * FUEL.dHc * Math.PI * D * D / 4 / 1e6;
+    const dur = p.vol / (m * Math.PI * D * D / 4 / FUEL.rho_liq) / 60;
+    // fluks di titik (x, y); angin ke +x
+    function fluxXY(x, y, tiltSign = 1) {
+      const r = Math.hypot(x, y);
+      if (r <= R + 0.05) return SEP;
+      return SEP * viewFactor(x, y, R, L, tiltSign * tilt) * tau(r - R, RH, T);
+    }
+    const fluxCalm = (r) => r <= R + 0.05 ? SEP : SEP * viewFactor(r, 0, R, flameHeight(D, m, 0, T), 0) * tau(r - R, RH, T);
+    function hazardDistance(q, sign = 1, xmax = 500) {
+      if (SEP < q) return 0;
+      const n = 40, xs = [];
+      for (let i = 0; i < n; i++) xs.push(R + Math.pow(10, -1 + i * (Math.log10(xmax - R) + 1) / (n - 1)));
+      let last = -1;
+      for (let i = 0; i < n; i++) if (fluxXY(sign * xs[i], 0, 1) >= q) last = i;
+      if (last < 0) return R;
+      if (last === n - 1) return xmax;
+      let lo = xs[last], hi = xs[last + 1];
+      while (hi - lo > 0.02) { const mid = (lo + hi) / 2; if (fluxXY(sign * mid, 0, 1) >= q) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+    return { D, R, m, L, tilt, SEP, HRR, dur, fluxXY, fluxCalm, hazardDistance };
+  }
+  function erf(x) { // Abramowitz & Stegun 7.1.26
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x >= 0 ? y : -y;
+  }
+  const probitFatal = (qkW, t) => { const I = qkW * 1e3; const Y = -14.9 + 2.56 * Math.log(t * Math.pow(I, 4 / 3) / 1e4); return 0.5 * (1 + erf((Y - 5) / Math.SQRT2)); };
+  function iecG1(V) { if (V < 1) return null; if (V < 2) return 3; if (V < 20) return 5; if (V < 45) return 10; return 15; }
+  return { makeFire, probitFatal, iecG1, viewFactor, burningRate, sepMudan, tau };
+})();
+// MODEL-END
+
+const THR = [
+  { q: 37.5, c: 'var(--z375)', hex: '#8e0000', e: 'Kerusakan peralatan; fatal dalam 1 menit' },
+  { q: 15.0, c: 'var(--z15)', hex: '#c62828', e: 'Ambang eskalasi / efek domino' },
+  { q: 12.5, c: 'var(--z125)', hex: '#f47230', e: 'Ignisi kayu; 1% fatal dalam 1 menit' },
+  { q: 5.0, c: 'var(--z5)', hex: '#e0b000', e: 'Luka bakar derajat 2 (~60 s)' },
+  { q: 1.6, c: 'var(--z16)', hex: '#008a17', e: 'Aman untuk paparan lama' },
+];
+const PRESETS = {
+  S1: { area: 48, vol: 25.1, wind: 2, rh: 80, tc: 30, nb: 10 },
+  S2: { area: 150, vol: 25.1, wind: 2, rh: 80, tc: 30, nb: 10 },
+  S3: { area: 120, vol: 60, wind: 3, rh: 80, tc: 30, nb: 15 },
+  S4: { area: 4, vol: 0.6, wind: 1, rh: 80, tc: 30, nb: 3 },
+};
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const ids = ['area', 'vol', 'wind', 'rh', 'tc', 'nb', 'tex'];
+function setPreset(k) { const p = PRESETS[k]; for (const key in p) $(key).value = p[key]; }
+function params() {
+  return { area: +$('area').value, vol: +$('vol').value, wind: +$('wind').value, rh: +$('rh').value, tc: +$('tc').value,
+           nb: +$('nb').value, tex: +$('tex').value, burn: $('burn').value, sep: $('sep').value };
+}
+
+function drawChart(f, p) {
+  const svg = $('chart'), W = 900, H = 360, ml = 58, mr = 20, mt = 14, mb = 42;
+  const xmax = Math.max(40, Math.min(150, f.hazardDistance(1.6) * 1.6));
+  const ymin = 0.3, ymax = 150;
+  const X = (x) => ml + (x / xmax) * (W - ml - mr);
+  const Y = (q) => mt + (Math.log10(ymax) - Math.log10(Math.max(q, ymin))) / (Math.log10(ymax) - Math.log10(ymin)) * (H - mt - mb);
+  const n = 120, xs = [], dw = [], uw = [], cm = [];
+  for (let i = 0; i < n; i++) { const x = f.R + 0.1 + (xmax - f.R - 0.1) * i / (n - 1); xs.push(x); dw.push(f.fluxXY(x, 0, 1)); uw.push(f.fluxXY(-x, 0, 1)); cm.push(f.fluxCalm(x)); }
+  const path = (arr) => arr.map((q, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ',' + Y(q).toFixed(1)).join('');
+  let s = '';
+  [0.5, 1, 2, 5, 10, 20, 50, 100].forEach(v => { s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="var(--text-2)">${String(v).replace('.', ',')}</text>`; });
+  const step = xmax > 100 ? 20 : xmax > 50 ? 10 : 5;
+  for (let x = 0; x <= xmax; x += step) s += `<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)"/><text x="${X(x)}" y="${H - mb + 16}" font-size="11" text-anchor="middle" fill="var(--text-2)">${x}</text>`;
+  s += `<rect x="${X(0)}" y="${mt}" width="${X(f.R) - X(0)}" height="${H - mt - mb}" fill="#f0f0f0"/><text x="${X(f.R / 2)}" y="${H - mb - 6}" font-size="10" text-anchor="middle" fill="var(--text-2)">pit</text>`;
+  THR.forEach(t => { s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(t.q)}" y2="${Y(t.q)}" stroke="${t.c}" stroke-dasharray="3 3" stroke-width="1"/><text x="${W - mr - 4}" y="${Y(t.q) - 4}" font-size="10.5" text-anchor="end" fill="var(--text-2)">${String(t.q).replace('.', ',')} kW/m²</text>`.replace(`y="${Y(t.q) - 4}"`, `y="${t.q === 12.5 ? Y(t.q) + 12 : Y(t.q) - 4}"`); });
+  const xnb = f.R + p.nb;
+  if (xnb < xmax) s += `<line x1="${X(xnb)}" x2="${X(xnb)}" y1="${mt}" y2="${H - mb}" stroke="#888" stroke-width="1.5"/><text x="${X(xnb) + 4}" y="${mt + 12}" font-size="10.5" fill="var(--text-2)">trafo tetangga</text>`;
+  s += `<path d="${path(uw)}" fill="none" stroke="var(--s3)" stroke-width="2"/><path d="${path(cm)}" fill="none" stroke="var(--s2)" stroke-width="2"/><path d="${path(dw)}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  s += `<line x1="${ml}" x2="${ml}" y1="${mt}" y2="${H - mb}" stroke="#999"/><line x1="${ml}" x2="${W - mr}" y1="${H - mb}" y2="${H - mb}" stroke="#999"/>`;
+  s += `<text x="${(ml + W - mr) / 2}" y="${H - 6}" font-size="12" text-anchor="middle" fill="var(--text-2)">Jarak dari pusat kolam api [m]</text>`;
+  s += `<text transform="translate(14,${(mt + H - mb) / 2}) rotate(-90)" font-size="12" text-anchor="middle" fill="var(--text-2)">Fluks radiasi q'' [kW/m²]</text>`;
+  s += `<line id="cross" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="#333" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect id="hit" x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" fill="transparent"/>`;
+  svg.innerHTML = s;
+  const tip = $('tip'), cross = svg.querySelector('#cross'), hit = svg.querySelector('#hit');
+  hit.addEventListener('mousemove', (ev) => {
+    const pt = svg.getBoundingClientRect(); const sx = (ev.clientX - pt.left) / pt.width * W;
+    const x = (sx - ml) / (W - ml - mr) * xmax;
+    let i = xs.findIndex(v => v >= x); if (i < 0) i = n - 1;
+    cross.setAttribute('x1', X(xs[i])); cross.setAttribute('x2', X(xs[i])); cross.setAttribute('visibility', 'visible');
+    tip.style.display = 'block'; tip.style.left = (ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY - 10) + 'px';
+    tip.innerHTML = `Jarak ${fmt(xs[i])} m<br><span style="color:#f9a77a">●</span> Searah angin ${fmt(dw[i])} kW/m²<br><span style="color:#7fb3f0">●</span> Tanpa angin ${fmt(cm[i])} kW/m²<br><span style="color:#5ee0c3">●</span> Melawan angin ${fmt(uw[i])} kW/m²`;
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); });
+}
+
+function drawMap(f, p) {
+  const cv = $('map'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const ext = Math.max(20, Math.min(120, f.hazardDistance(1.6) * 1.25));
+  const xmin = -ext * 0.75, xmax = ext * 1.15, ymax = (xmax - xmin) * H / W / 2;
+  const nx = 112, ny = Math.round(nx * H / W);
+  const cw = W / nx, ch = H / ny;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = xmin + (i + 0.5) / nx * (xmax - xmin), y = ymax - (j + 0.5) / ny * 2 * ymax;
+    const q = f.fluxXY(x, y, 1);
+    const band = THR.find(t => q >= t.q);
+    if (band) { ctx.fillStyle = band.hex + '99'; ctx.fillRect(i * cw, j * ch, cw + 0.6, ch + 0.6); }
+  }
+  const PX = (x) => (x - xmin) / (xmax - xmin) * W, PY = (y) => (ymax - y) / (2 * ymax) * H, sc = W / (xmax - xmin);
+  ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 1;
+  const gs = ext > 60 ? 20 : 10;
+  for (let g = Math.ceil(xmin / gs) * gs; g <= xmax; g += gs) { ctx.beginPath(); ctx.moveTo(PX(g), 0); ctx.lineTo(PX(g), H); ctx.stroke(); }
+  for (let g = Math.ceil(-ymax / gs) * gs; g <= ymax; g += gs) { ctx.beginPath(); ctx.moveTo(0, PY(g)); ctx.lineTo(W, PY(g)); ctx.stroke(); }
+  ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(PX(0), PY(0), f.R * sc, 0, 2 * Math.PI); ctx.fill();
+  const nbx = f.R + p.nb;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
+  ctx.fillRect(PX(nbx), PY(2.5), 6 * sc, 5 * sc); ctx.strokeRect(PX(nbx), PY(2.5), 6 * sc, 5 * sc);
+  ctx.fillStyle = '#333'; ctx.font = '12px system-ui, sans-serif';
+  ctx.fillText('trafo tetangga', PX(nbx), PY(2.5) - 6);
+  ctx.fillText('kolam api', PX(0) - 26, PY(0) + f.R * sc + 18);
+  ctx.beginPath(); ctx.moveTo(14, H - 18); ctx.lineTo(70, H - 18); ctx.lineTo(62, H - 23); ctx.moveTo(70, H - 18); ctx.lineTo(62, H - 13); ctx.stroke();
+  ctx.fillText(`angin ${fmt(p.wind, 2)} m/s`, 14, H - 26);
+  ctx.fillText(`grid ${gs} m`, W - 64, H - 10);
+  $('maplegend').innerHTML = THR.map((t, k) => `<span><i style="background:${t.hex};height:10px;width:12px;opacity:.6"></i>${k === 0 ? '≥ 37,5' : String(t.q).replace('.', ',') + ' – ' + String(THR[k - 1].q).replace('.', ',')} kW/m²</span>`).join('');
+}
+
+function update() {
+  const p = params();
+  $('v_area').textContent = fmt(p.area, 0); $('v_vol').textContent = fmt(p.vol, 1); $('v_wind').textContent = fmt(p.wind, 2);
+  $('v_rh').textContent = p.rh; $('v_t').textContent = fmt(p.tc, 1); $('v_nb').textContent = fmt(p.nb, 1); $('v_tex').textContent = p.tex;
+  const f = PF.makeFire(p);
+  $('t_D').innerHTML = `${fmt(f.D)}<span class="u">m</span>`;
+  $('t_Q').innerHTML = `${fmt(f.HRR, 0)}<span class="u">MW</span>`;
+  $('t_L').innerHTML = `${fmt(f.L)}<span class="u">m</span> / ${fmt(f.tilt * 180 / Math.PI, 0)}<span class="u">°</span>`;
+  $('t_E').innerHTML = `${fmt(f.SEP)}<span class="u">kW/m²</span>`;
+  $('t_dur').innerHTML = `${fmt(f.dur, 0)}<span class="u">menit</span>`;
+  const qnb = f.fluxXY(f.R + p.nb, 0, 1);
+  $('t_nb').innerHTML = `${fmt(qnb)}<span class="u">kW/m²</span>`;
+  $('t_nbs').innerHTML = qnb >= 15 ? '<span class="status bad">✕ Melewati ambang eskalasi</span>' : '<span class="status ok">✓ Di bawah 15 kW/m²</span>';
+  const g1 = PF.iecG1(p.vol);
+  $('iec').textContent = g1 === null ? 'di bawah lingkup tabel (< 1 m³)' : `${g1} m`;
+  $('dist').innerHTML = THR.map(t => `<tr><td><span class="sw" style="background:${t.hex}"></span>${String(t.q).replace('.', ',')} kW/m²</td><td>${t.e}</td><td class="num">${fmt(f.hazardDistance(t.q, 1))} m</td><td class="num">${fmt(f.hazardDistance(t.q, -1))} m</td></tr>`).join('');
+  const rows = [];
+  [1, 2, 3, 4, 6, 8].forEach(k => { const x = f.R + k * f.R * 0.75; const q = f.fluxXY(x, 0, 1); rows.push(`<tr><td>${fmt(x)} m</td><td class="num">${fmt(q)} kW/m²</td><td class="num">${fmt(100 * PF.probitFatal(q, p.tex), 1)} %</td></tr>`); });
+  $('prob').innerHTML = rows.join('');
+  drawChart(f, p); drawMap(f, p);
+}
+
+let pending = false;
+function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; update(); }); } }
+ids.forEach(id => $(id).addEventListener('input', schedule));
+['burn', 'sep'].forEach(id => $(id).addEventListener('change', schedule));
+document.querySelectorAll('.preset button').forEach(b => b.addEventListener('click', () => { setPreset(b.dataset.preset); schedule(); }));
+setPreset('S1'); $('tex').value = 60; update();
+</script>
+</body>
+</html>
