@@ -4,7 +4,7 @@
 |---|---|
 | **Nama** | Erik Setiawan |
 | **NPM** | 2506564102 |
-| **Program** | Magister Teknik Kimia, Peminatan Manajemen Keselamatan Proses, Universitas Indonesia |
+| **Program** | Magister Teknik Kimia, Manajemen Keselamatan Proses, Universitas Indonesia |
 | **Mata kuliah** | Analisis Data dalam Keselamatan Proses 2026 |
 | **Dosen** | Ir. Riezqa Andika, Ph.D. |
 | **Tugas** | UAS: Pembuatan Model First Principles - GitHub |
