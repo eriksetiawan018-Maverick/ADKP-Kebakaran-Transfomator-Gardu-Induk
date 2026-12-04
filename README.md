@@ -14,10 +14,10 @@
 
 | Link | Keterangan |
 |:---:|---|
-| [![Buka simulasi interaktif](https://img.shields.io/badge/Buka-simulasi%20interaktif-1f6feb)](https://USERNAME.github.io/NAMA-REPO/) | Mencoba model langsung di browser dengan slider, tanpa kode |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/USERNAME/NAMA-REPO/blob/main/Kebakaran_Trafo_Gardu_Induk_Pool_Fire.ipynb) | Menjalankan model Python lengkap (model utama tugas ini) |
+| [![Buka simulasi interaktif](https://img.shields.io/badge/Buka-simulasi%20interaktif-1f6feb)](https://eriksetiawan018-maverick.github.io/ADKP-Kebakaran-Transfomator-Gardu-Induk/) | Mencoba model langsung di browser dengan slider, tanpa kode |
+| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/eriksetiawan018-Maverick/ADKP-Kebakaran-Transfomator-Gardu-Induk/blob/main/Kebakaran_Trafo_Gardu_Induk_Pool_Fire.ipynb) | Menjalankan model Python lengkap (model utama tugas ini) |
 
-Simulasi interaktif: https://USERNAME.github.io/NAMA-REPO/
+Simulasi interaktif: https://eriksetiawan018-maverick.github.io/ADKP-Kebakaran-Transfomator-Gardu-Induk/
 
 Proyek ini adalah model komputasi berbasis **first principle** (*solid flame model*) untuk menghitung **fluks radiasi panas dan jarak aman** di sekitar kebakaran minyak trafo di gardu induk (GI). Hasilnya dibandingkan dengan jarak bebas trafo menurut **IEC 61936-1**. Studi kasus utama memakai **data nameplate trafo daya 36/60 MVA 150/22 kV di GI PLN** (22.000 kg minyak Nynas Libra). Parameter minyak dibandingkan dengan eksperimen minyak trafo terbaru (Zhao dkk., 2020; Zhang dkk., 2023). Model dilengkapi verifikasi numerik, analisis sensitivitas, Monte Carlo untuk peluang efek domino, model probit fatalitas, dan **surrogate *machine learning***.
 
@@ -96,7 +96,7 @@ Semua pustaka sudah tersedia di Colab. *Random seed* = 42 sehingga hasil dapat d
 Cara mengaktifkannya:
 1. Di repositori GitHub, buka **Settings → Pages**.
 2. Pada *Build and deployment*, pilih **Source: Deploy from a branch**, lalu **Branch: main** dan folder **/ (root)**. Klik **Save**.
-3. Setelah 1–2 menit, halaman tersedia di `https://USERNAME.github.io/NAMA-REPO/`.
+3. Setelah 1–2 menit, halaman tersedia di `https://eriksetiawan018-maverick.github.io/ADKP-Kebakaran-Transfomator-Gardu-Induk/`.
 
 Halaman juga bisa dibuka langsung dengan mengklik dua kali berkas `index.html` di komputer.
 
