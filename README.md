@@ -8,7 +8,6 @@
 | **Mata kuliah** | Analisis Data dalam Keselamatan Proses 2026 |
 | **Dosen** | Ir. Riezqa Andika, Ph.D. |
 | **Tugas** | UAS: Pembuatan Model First Principles - GitHub |
-| **Versi** | v1 (4 Desember 2026) |
 
 ## Mulai di sini
 
