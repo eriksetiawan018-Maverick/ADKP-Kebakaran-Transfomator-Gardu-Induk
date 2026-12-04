@@ -163,7 +163,7 @@ Notebook menjalankan 29 uji otomatis (Bagian 4), dan semuanya lulus. Yang diuji:
 Validasi silang dengan literatur: SEP σT⁴ dari temperatur api terukur (Zhao dkk., 2020) sesuai dengan SEP Mudan & Croce, dan jarak bebas minimum hasil model untuk mencapai q < 15 kW/m² (8,6–10,1 m dari tepi pit) lebih kecil daripada jarak G1 IEC 61936-1.
 
 ## 8. Asumsi dan Keterbatasan
-- Hanya kebakaran kolam tunak yang dimodelkan. Ledakan tangki, *spray fire* awal, dan *boil-over* tidak dimodelkan.
+- Hanya kebakaran pool fire yang dimodelkan. Ledakan tangki, *spray fire* awal, dan *boil-over* tidak dimodelkan.
 - SEP diasumsikan seragam di permukaan api, dan api berbentuk silinder dengan diameter ekuivalen pit.
 - Tidak ada efek penghalang (*fire wall*, bangunan) maupun pendinginan *deluge*.
 - Volume minyak S1/S2 berasal dari nameplate, tetapi dimensi oil pit dan skenario S3/S4 masih berupa asumsi.
